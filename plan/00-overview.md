@@ -23,15 +23,10 @@ Start: Sat 26 Dec 2026. Submit: Thu 31 Dec 2026.
 5. Build Musts first; cut in this order: read-aloud, Ramadan, plate photo,
    weekly plan, meter photo.
 
-## Split for a team
-| Person | Phases |
-|---|---|
-| A (logic/backend) | 1, 2, 4, 6 server |
-| B (mobile/UI) | 0, 3, 6 app, 7 |
-| C (content) | food data, Urdu strings, clinician contact, pitch |
-
-Solo: go in order. After phase 1, A and B need only the interfaces in
-[domain model](../docs/10-domain-model-oop.md) to work in parallel.
+## Team split
+Five members: see [work split](team-work-split.md) and
+[daily plan](team-daily-plan.md). The team works in parallel using the
+interfaces in [domain model](../docs/10-domain-model-oop.md).
 
 ## Dependency map
 ```mermaid
