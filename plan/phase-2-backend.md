@@ -1,63 +1,52 @@
 # Phase 2 — Backend (Sun 27 morning)
 
-**Goal:** schema, security, login, food data, and the first function.
+**Goal:** schema, auth, and the readings endpoint working live.
 Read: [database](../docs/11-database-design.md),
-[RLS](../docs/12-database-security-rls.md), [API](../docs/13-api-spec.md),
-[foods](../docs/15-food-database.md).
+[access rules](../docs/12-database-security-rls.md), [API](../docs/13-api-spec.md).
 
-## 2.1 Migrations
+## 2.1 Database
+Create `supabase/migrations/0001` … `0004` from the docs (0005 in phase 6).
 ```powershell
 npx supabase init
 ```
-Create `supabase/migrations/0001_users.sql` … `0004_rls.sql` from the docs.
-Add `0005_cron.sql` in phase 6, after `daily-jobs` is deployed.
 ```powershell
 npx supabase link --project-ref YOUR_REF
 ```
 ```powershell
 npx supabase db push
 ```
+Enable anonymous sign-ins and asymmetric JWT keys.
 
-## 2.2 Auth
-- [ ] Enable anonymous sign-ins in the dashboard.
-- [ ] `apps/mobile/src/infra/supabase/client.ts` with encrypted session storage.
-- [ ] `AuthService.ensureSession()` signs in anonymously once.
-
-## 2.3 Food seed
-- [ ] `supabase/seed/foods.csv` — 50 rows from the food doc, plus `name_ur`,
-      category, `gi_level`, `meal_slots`, role, `swap_ids`, `verified=false`.
-- [ ] `scripts/seed-foods.mjs` reads CSV and upserts with the service key
-      from your shell, never from a committed file.
-- [ ] Export the same data to `apps/mobile/assets/foods.json` for offline.
-
-## 2.4 Shared core in functions
-- [ ] `scripts/sync-core.mjs`: delete and copy `packages/core/src` →
-      `supabase/functions/_shared/core`.
-- [ ] `_shared/http.ts` (JSON, errors, CORS), `_shared/auth.ts` (user from
-      JWT), `_shared/db.ts` (service client).
-
-## 2.5 First function: record-reading
+## 2.2 API foundations
 ```
-functions/record-reading/index.ts    parse, auth, call use case
-functions/_shared/usecases/RecordReading.ts
-functions/_shared/repos/SupabaseReadingRepo.ts
-functions/_shared/repos/SupabaseBudgetRepo.ts
-```
-Steps: validate → if id exists return stored result → load history 14 days →
-`RuleEngine.evaluate` → insert reading, tomorrow's budget, rule events,
-follow-up for lows. Alerts are added in phase 6.
-```powershell
-npm run sync:core
-```
-```powershell
-npx supabase functions deploy record-reading
+core/auth.py               verify JWT with JWKS (cached) → CurrentUser
+core/db.py                 Supabase client with the secret key
+core/dependencies.py       build repositories and services per request
+repositories/base.py       UserScopedRepository(user_id)
+repositories/readings.py  budgets.py  profiles.py  medicines.py
 ```
 
-## 2.6 Verify isolation
-`scripts/test-rls.mjs`: two anonymous users; B must see none of A's rows.
+## 2.3 Endpoints
+`routers/onboarding.py`, `profile.py`, `readings.py`, `home.py`, with
+`services/record_reading.py`:
+validate → if id exists return stored result → load 14 days → `RuleEngine` →
+insert reading, budget, rule events, follow-up.
+
+## 2.4 Food seed
+`shared/foods.json` with 50 foods from the
+[food doc](../docs/15-food-database.md) plus `name_ur`, category, `gi_level`,
+`meal_slots`, role, `swap_ids`, `verified:false`.
+`scripts/seed_foods.py` upserts using keys from your local `.env`.
+
+## 2.5 Web side
+`lib/supabase/client.ts`, `lib/auth/ensureSession.ts`, `lib/api/ApiClient.ts`
+(adds the token, parses errors), `lib/api/types.ts`.
+
+## 2.6 Tests
+API tests with fake repositories; isolation tests from the access-rules doc.
 
 ## Done when
-- [ ] Tables and policies applied; RLS script passes.
-- [ ] Food rows visible to a signed-in user.
-- [ ] `record-reading` returns a correct class for 62 and 195.
-- [ ] Sending the same id twice creates one row.
+- [ ] Live `/api/v1/readings` returns the right class for 62 and 195.
+- [ ] Same id twice → one row.
+- [ ] Publishable key cannot read any table.
+- [ ] Request without a token → 401.

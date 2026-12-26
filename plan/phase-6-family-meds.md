@@ -2,52 +2,42 @@
 
 **Goal:** the family is told when it matters; medicine does not run out.
 Read: [alerts](../docs/16-alerts-notifications.md),
-[RLS and cron](../docs/12-database-security-rls.md).
+[access rules and cron](../docs/12-database-security-rls.md).
 
-## 6.1 Telegram
+## 6.1 Alerts (`api/app/alerts`)
 ```
-_shared/alerts/AlertChannel.ts
-_shared/alerts/TelegramChannel.ts
-_shared/alerts/AlertService.ts     event → contacts → dedupe → send
-_shared/alerts/templates.ts        en + ur
-functions/link-telegram/index.ts
-functions/telegram-webhook/index.ts
+base.py  telegram.py  web_push.py
+service.py        event → recipients → dedupe → send
+templates.py      en + ur
+routers/contacts.py  telegram.py  push.py  jobs.py
+services/jobs/due.py  missed_log.py  weekly.py
 ```
-```powershell
-npx supabase functions deploy telegram-webhook --no-verify-jwt
-```
-Set the webhook with `secret_token`. Then call `AlertService` from
-`RecordReading`.
+Call the service from `record_reading`. Await sends before responding: a
+serverless function may stop after the response.
 
-## 6.2 Scheduled jobs
-`functions/daily-jobs/index.ts`, `_shared/jobs/FollowupJob.ts`,
-`MissedLogJob.ts`, `WeeklySummaryJob.ts`.
-```powershell
-npx supabase functions deploy daily-jobs --no-verify-jwt
+## 6.2 Setup
+- [ ] `setWebhook` with `secret_token`.
+- [ ] VAPID keys in both Vercel projects.
+- [ ] Vault secrets, migration 0005, check `cron.job`.
+
+## 6.3 Medicines
+`domain/refill.py`:
+```python
+run_out = pack_start + timedelta(days=int(units_in_pack //
+          (units_per_dose * doses_per_day)))
+remind = run_out - timedelta(days=3)
 ```
-Add Vault secrets, run migration 0005, check `cron.job`.
 
-## 6.3 Family screens
-`app/family.tsx`, `ContactForm.tsx`, `LinkStatus.tsx`, `AlertHistory.tsx`,
-`ShareAlert.ts` (wa.me, sms, tel). Show "alerts will not be sent" while
-unlinked. Sharing consent is required to add a contact.
-
-## 6.4 Medicines
-`core/src/domain/RefillCalculator.ts`:
-```ts
-runOutDay = packStart + floor(unitsInPack / (unitsPerDose * dosesPerDay))
-remindDay = runOutDay - 3
-```
-Skip when `unitsInPack` is empty. `app/medicines.tsx`, `MedicineForm.tsx`,
-`MedicineRow.tsx`, "Refilled" resets `packStart`.
-
-## 6.5 Local reminders
-`src/infra/notifications/ReminderScheduler.ts`: `rescheduleAll()` for reading,
-medicine, refill; ask permission with a plain explanation first.
+## 6.4 Web
+`app/more/family`, `app/more/medicines`, `ContactForm`, `LinkStatus`,
+`AlertHistory`, `ShareButtons` (wa.me, sms, tel), `lib/push/PushManager.ts`,
+`public/sw.js` push and click handlers, `InstallHint.tsx` for iPhone,
+`.ics` download fallback.
 
 ## Done when
 - [ ] A second phone links and receives a severe-low message.
-- [ ] Unresolved low alerts after 30 minutes (test with a short delay).
-- [ ] Recheck of 85 closes the follow-up with no alert.
+- [ ] Unresolved low alerts after 30 minutes (shorten delay to test).
+- [ ] Recheck of 85 closes the follow-up.
 - [ ] Same reading twice → one message.
-- [ ] Refill date is correct for 30 units at 2 a day (15 days).
+- [ ] A push reminder arrives on Android Chrome.
+- [ ] 30 units at 2 a day → 15 days.

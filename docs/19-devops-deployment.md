@@ -1,75 +1,71 @@
-# DevOps and Deployment
+# DevOps and Deployment (zero cost)
 
-## 1. Accounts (all free)
-GitHub · Supabase · Google AI Studio · Telegram (BotFather).
+## 1. Free accounts
+GitHub · Vercel (Hobby) · Supabase · Google AI Studio · Telegram BotFather.
+If any asks for a card, stop and pick the free path.
 
 ## 2. Local tools
-Node, Git, Android Studio (SDK + emulator), Supabase CLI via `npx`.
-Docker is only needed for a local Supabase; we develop against the free cloud
-project to save setup.
+Node 22 or 24 LTS, Python 3.12+, Git. No Android Studio needed.
 
-## 3. Environments
-| Name | Use |
-|---|---|
-| dev | the single free project during the build |
-| demo | second free project with fictional data (optional) |
+## 3. Run locally
+Web:
+```
+cd web
+npm install
+npm run dev
+```
+API:
+```
+cd api
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
+```
+`web/next.config.ts` rewrites `/api/:path*` to `API_URL`
+(local: `http://localhost:8000`).
 
-## 4. Git
-`main` is always runnable. Short branches `feat/…`, `fix/…`. Small commits
-in the form `type: summary`.
-
-## 5. Database
+## 4. Database
 ```
 npx supabase link --project-ref <ref>
 npx supabase db push
 ```
-Never edit the schema in the dashboard without adding a migration.
 
-## 6. Functions
-```
-npm run sync:core
-npx supabase secrets set --env-file supabase/.env
-npx supabase functions deploy
-```
+## 5. Vercel: two projects, one repo
+| Project | Root directory |
+|---|---|
+| `shakar-saathi` | `web` |
+| `shakar-saathi-api` | `api` |
 
-## 7. Telegram webhook
-Set once with the bot API `setWebhook`, passing the function URL and
-`secret_token`.
+Add environment variables in each project. Pushes to `main` deploy.
+Hobby teams have limits on who can deploy from a private repo: keep the Vercel
+account and repo under one person, and check a teammate's push deploys.
+**Day 1:** confirm Vercel detects `app/main.py`; if not, add `api/index.py`
+with `from app.main import app`. Turn off Vercel deployment protection for the
+API, or the rewrite and webhook get blocked.
 
-## 8. App builds
-```
-npx expo run:android
-npx expo prebuild --platform android
-cd apps/mobile/android
-.\gradlew assembleRelease
-```
-APK: `android/app/build/outputs/apk/release/`. Create a signing keystore with
-`keytool`, keep it outside git, and back it up. Fallback: EAS free builds
-(limited per month).
+## 6. One-time setup
+- VAPID keys: `npx web-push generate-vapid-keys`.
+- Telegram `setWebhook` to `https://<api>/api/v1/telegram/webhook` with
+  `secret_token`.
+- Supabase Vault: `api_url`, `cron_secret`; then migration 0005.
+- Enable anonymous sign-ins and asymmetric JWT keys.
 
-## 9. Distribution
-Attach the APK to a GitHub Release or send it directly. Test install on a
-second phone.
+## 7. CI (GitHub Actions)
+Web: lint, typecheck, Vitest, build. API: ruff, mypy, pytest.
+Both: `python scripts/sync_shared.py --check` and
+`python scripts/check_line_limit.py`.
 
-## 10. Keep the free project awake
-`.github/workflows/keepalive.yml`, twice a week: a simple authenticated REST
-query against `food_items`. Check the dashboard the day before the finale.
+## 8. Keep Supabase awake
+`.github/workflows/keepalive.yml`, twice a week: call `/api/v1/health`, which
+reads one row. Check the dashboard before the finale.
 
-## 11. CI
-On each push: `npm ci`, typecheck, lint, test, and the 200-line check:
-```
-node scripts/check-line-limit.mjs
-```
+## 9. Backup plan
+No free database backups: `npx supabase db dump` before events. Recorded video,
+mobile data as well as venue Wi-Fi, rule planner if AI quota is gone.
+Vercel trouble: deploy the API to Render free.
 
-## 12. Backups
-The free plan has none. Before the finale: `npx supabase db dump` and keep
-seed data in git.
-
-## 13. Demo-day backup
-Recorded video, second phone with the APK, rule-based mode (no AI), and
-mobile data as well as venue Wi-Fi.
-
-## 14. Release checklist
-- [ ] Tests pass  - [ ] Secrets absent from APK  - [ ] Migrations applied
-- [ ] Functions deployed  - [ ] Webhook set  - [ ] Cron jobs listed
-- [ ] AI quota checked  - [ ] Version and rule version shown in settings
+## 10. Release checklist
+- [ ] Tests pass  - [ ] Env vars set  - [ ] Migrations applied
+- [ ] Webhook and cron set  - [ ] Live URL tested on phone and laptop
+- [ ] PWA installs  - [ ] No secret in bundle  - [ ] AI quota checked

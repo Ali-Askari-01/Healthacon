@@ -86,8 +86,10 @@ readings. Any "yes" → "Talk to your doctor before fasting".
 - Letting AI output change a class, threshold or budget.
 
 ## 8. Change control
-Edit `rules.config.json`, raise the version, add tests, record reviewer and
-date in `rule_versions`. Every firing stores `rule_version`.
+Edit `shared/rules.config.json`, raise the version, add cases to
+`shared/rule-vectors.json`, record reviewer and date in `rule_versions`.
+Every firing stores `rule_version`. The Python engine decides; a small
+TypeScript copy of §1 runs offline in the browser and must pass the same cases.
 
 ## 9. Reviewer checklist
 - [ ] Thresholds §1  - [ ] Budget table §3  - [ ] R1–R9

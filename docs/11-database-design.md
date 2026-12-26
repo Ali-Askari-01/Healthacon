@@ -1,6 +1,6 @@
-# Database Design (Postgres)
+# Database Design (Supabase Postgres)
 
-`user_id` always equals `auth.uid()`. Times are `timestamptz`; "day" means PKT.
+`user_id` is the Supabase auth user. Times are `timestamptz`; "day" means PKT.
 
 ```mermaid
 erDiagram
@@ -9,8 +9,8 @@ erDiagram
   profiles ||--o{ family_contacts : has
   profiles ||--o{ daily_budgets : gets
   profiles ||--o{ meal_plans : gets
+  profiles ||--o{ push_subscriptions : registers
   readings ||--o| followups : schedules
-  family_contacts ||--o{ alerts : receives
 ```
 
 ## Migration 0001 — user data
@@ -34,10 +34,10 @@ create table medicines (
   drug_class text not null check (drug_class in
     ('metformin','sulfonylurea','insulin','other')),
   units_per_dose numeric not null, doses_per_day int not null,
-  units_in_pack numeric, pack_start date, reminder_times time[]);
+  units_in_pack numeric, pack_start date);
 
 create table readings (
-  id uuid primary key,               -- created on device
+  id uuid primary key,               -- created in the browser
   user_id uuid not null references profiles on delete cascade,
   value_mgdl int check (value_mgdl between 20 and 600),
   meter_flag text check (meter_flag in ('HI','LO')),
@@ -70,17 +70,12 @@ create table meal_plans (
   planner text not null, primary key (user_id, day));
 
 create table food_logs (
-  id uuid primary key, user_id uuid references profiles on delete cascade,
+  id uuid primary key,
+  user_id uuid not null references profiles on delete cascade,
   items jsonb not null, est_portions numeric not null,
   created_at timestamptz default now());
 ```
-Alerts, consent and audit tables are in [12](12-database-security-rls.md).
+Alert, reminder, consent and audit tables: [12](12-database-security-rls.md).
 
-## Changes from the concept model
-| Change | Reason |
-|---|---|
-| `drug_class`, `units_per_dose` | rule R9 and correct run-out maths |
-| `followups` table | alert when a low is not rechecked |
-| no `photo_url` | photos are never stored |
-| no `refill_events` | run-out date is calculated |
-| `meter_flag` | meters show HI / LO |
+No photo column exists: photos are never stored. Refill dates are calculated,
+not stored.

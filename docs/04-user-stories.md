@@ -60,12 +60,18 @@ As a patient I set up once so the plan fits me.
 
 ## F10 Refills
 - [ ] Run-out date = remaining units ÷ units per day.
-- [ ] Local reminder 3 days before; "Refilled" resets the count.
+- [ ] Web push reminder 3 days before; "Refilled" resets the count.
 
 ## F11 Doctor report
 - [ ] 7 or 30 days; chart, min, max, average, lows, highs.
 - [ ] Medicines, days logged, doctor flags, disclaimer, rule version.
-- [ ] Shares through the Android share sheet.
+- [ ] Downloads as PDF; shares with the browser share sheet where supported.
+
+## F15 Responsive web app
+- [ ] Usable at 360, 768 and 1440 px with no sideways scroll.
+- [ ] Can be added to the home screen with an icon.
+- [ ] After one visit, `/log` and `/safety` open offline.
+- [ ] Works in Chrome (Android, desktop) and Safari (iPhone).
 
 ## F12 Ramadan (basic)
 - [ ] Screening questions; high risk shows "talk to your doctor first".

@@ -1,6 +1,7 @@
 # Shakar Saathi — Documentation Index
 
-A diabetes companion for Pakistani adults with type 2 diabetes.
+A responsive web app for Pakistani adults with type 2 diabetes.
+**Stack:** Next.js · FastAPI · Supabase · zero cost.
 Built for HealthaCon. **Submit 31 Dec 2026. Finale 19 Jan 2027.**
 
 ## Read in this order
@@ -17,8 +18,8 @@ Built for HealthaCon. **Submit 31 Dec 2026. Finale 19 Jan 2027.**
 | 09 | [Architecture](09-architecture.md) | Layers, data flow, folders |
 | 10 | [Domain model (OOP)](10-domain-model-oop.md) | Classes and interfaces |
 | 11 | [Database](11-database-design.md) | Tables |
-| 12 | [Database security](12-database-security-rls.md) | RLS and cron |
-| 13 | [API](13-api-spec.md) | Edge function contracts |
+| 12 | [Database security](12-database-security-rls.md) | Access rules and cron |
+| 13 | [API](13-api-spec.md) | FastAPI endpoints |
 | 14 | [AI design](14-ai-design.md) | Prompts, validation, fallbacks |
 | 15 | [Food database](15-food-database.md) | Seed foods and sources |
 | 16 | [Alerts and reminders](16-alerts-notifications.md) | Family alerts, notifications |

@@ -6,7 +6,7 @@ budget. AI **may not**: classify a reading, set a budget, give medical advice.
 Safety and tips text is fixed, translated copy, not generated.
 
 ## 2. Provider
-Gemini API free tier through Edge Functions, behind `AiProvider`.
+Gemini API free tier, called only from FastAPI, behind `AiProvider`.
 - Model id comes from `GEMINI_MODEL`. Free models change often: check the
   pricing page and your console limits before the demo.
 - Free-tier content is used by Google to improve its products, and the terms
@@ -23,7 +23,7 @@ Prompt:
 >  "flag": "HI"|"LO"|null, "confidence": "high"|"low"}.
 > Use null if unsure. Never guess.
 
-Checks: zod schema, range, unit conversion shown to user, **user confirms**.
+Checks: Pydantic schema, range, unit conversion shown to user, **user confirms**.
 
 ## 4. Food recognition
 Input: photo or text, plus the list `id | name_en | name_ur | serving`.
@@ -44,7 +44,7 @@ Output:
 
 ## 6. Validation pipeline
 ```
-response → JSON parse → zod → ids exist → slot allowed → quantity step
+response → JSON parse → Pydantic → ids exist → slot allowed → quantity step
 → meal ≤ allocation+0.5 → day ≤ budget → variety → accept
 ```
 One retry with the failure reason, then `RuleBasedMealPlanner`.
@@ -55,11 +55,11 @@ One retry with the failure reason, then `RuleBasedMealPlanner`.
 3. Add a free vegetable side.
 4. Skip mains used yesterday.
 5. Seeded by user and date, so results are stable.
-Works offline on the device.
+Runs on the server. The browser caches the last seven days for offline use.
 
 ## 8. Quota care
 - One call for a whole week; cache by (budget, flags, week).
-- Resize images to 1024 px before upload.
+- The browser resizes images to 1024 px (canvas) before upload.
 - Per-user daily limits in `ai_usage`.
 - 8 s timeout; on 429 or timeout use the fallback and tell the user plainly.
 

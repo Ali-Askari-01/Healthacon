@@ -1,88 +1,90 @@
 # Domain Model (OOP Design)
 
-## 1. Classes
+## 1. Classes (API, Python)
 ```mermaid
 classDiagram
-  class GlucoseReading { +id +valueMgdl +tag +symptoms +measuredAt }
-  class ReadingClassifier { +classify(reading) ReadingClass }
+  class GlucoseReading { +id +value_mgdl +tag +symptoms +measured_at }
+  class ReadingClassifier { +classify(reading) Classification }
   class RuleEngine { +evaluate(reading, ctx) RuleOutcome }
-  class AdjustmentRule { <<interface>> +apply(ctx) BudgetDecision }
+  class AdjustmentRule { <<abstract>> +apply(ctx) RuleVerdict }
   class CarbBudget { +portions +start +floor +split() +reduce() +restore() }
-  class MealPlanner { <<interface>> +plan(request) MealPlan }
-  class PlanValidator { +validate(plan, budget) ValidationResult }
+  class MealPlanner { <<abstract>> +plan(request) list~MealPlan~ }
+  class PlanValidator { +validate(plan, budget) }
+  class AlertService { +handle(event) }
   RuleEngine --> ReadingClassifier
   RuleEngine --> "*" AdjustmentRule
   AdjustmentRule --> CarbBudget
-  MealPlanner <|.. RuleBasedMealPlanner
-  MealPlanner <|.. LlmMealPlanner
+  MealPlanner <|-- RuleBasedMealPlanner
+  MealPlanner <|-- LlmMealPlanner
   LlmMealPlanner --> PlanValidator
   LlmMealPlanner --> RuleBasedMealPlanner : fallback
+  AlertService --> "*" AlertChannel
 ```
 
 ## 2. Value types
-```ts
-type ReadingTag = 'fasting'|'before_meal'|'after_meal'|'bedtime'|'random';
-type ReadingClass =
-  'SEVERE_LOW'|'LOW'|'IN_RANGE'|'ABOVE_TARGET'|'HIGH'|'VERY_HIGH';
-type Symptom =
-  'confusion'|'fainting'|'fits'|'shaking'|'sweating'|'dizzy'|'unwell';
-type MealSlot = 'breakfast'|'lunch'|'dinner'|'snack'|'sehri'|'iftar';
-interface MealItem { foodId: string; quantity: number } // 0.5 steps
-interface RuleOutcome {
-  readingClass: ReadingClass; actions: RuleAction[];
-  budget?: BudgetDecision; doctorFlag: boolean;
-  activity: ActivityAdvice; ruleVersion: string;
-}
+```python
+class ReadingClass(StrEnum):
+    SEVERE_LOW = "SEVERE_LOW"; LOW = "LOW"; IN_RANGE = "IN_RANGE"
+    ABOVE_TARGET = "ABOVE_TARGET"; HIGH = "HIGH"; VERY_HIGH = "VERY_HIGH"
+
+@dataclass(frozen=True)
+class Classification:
+    reading_class: ReadingClass
+    emergency_call: bool = False
+
+@dataclass(frozen=True)
+class MealItem:
+    food_id: str
+    quantity: float  # steps of 0.5
 ```
 
-## 3. Ports (interfaces)
-```ts
-interface FoodRepository { all(): Promise<FoodItem[]> }
-interface ReadingRepository {
-  save(r: GlucoseReading): Promise<void>;
-  recent(userId: string, days: number): Promise<GlucoseReading[]>;
-}
-interface AiProvider {
-  readMeter(image: Base64): Promise<MeterRead>;
-  recogniseFood(input: PlateInput): Promise<RecognisedItem[]>;
-  proposePlan(prompt: PlanPrompt): Promise<unknown>;
-}
-interface AlertChannel { send(to: Recipient, msg: AlertMessage): Promise<SendResult> }
-interface Clock { now(): Date; todayPkt(): string }
+## 3. Ports
+```python
+class ReadingRepository(Protocol):
+    def add(self, reading: GlucoseReading) -> bool: ...   # False if exists
+    def recent(self, days: int) -> list[GlucoseReading]: ...
+
+class AiProvider(Protocol):
+    async def read_meter(self, image: bytes) -> MeterRead: ...
+    async def recognise_food(self, data: PlateInput) -> list[RecognisedItem]: ...
+    async def propose_plan(self, prompt: PlanPrompt) -> dict: ...
+
+class AlertChannel(Protocol):
+    async def send(self, to: Recipient, message: AlertMessage) -> SendResult: ...
+
+class Clock(Protocol):
+    def now(self) -> datetime: ...
+    def today_pkt(self) -> date: ...
 ```
+Repositories are built **per request with the verified user id**, so a query
+without a user is impossible to write by accident.
 
-## 4. Patterns used
-| Pattern | Where | Benefit |
-|---|---|---|
-| Strategy | `MealPlanner`, `AlertChannel` | swap behaviour freely |
-| Chain of rules | `AdjustmentRule[]` by priority | add a rule without editing others |
-| Repository | data access ports | test without a database |
-| Adapter | `GeminiProvider`, `TelegramChannel` | change vendor in one file |
-| Observer | domain events → `AlertService` | rules do not know about alerts |
-| Factory | `container.ts` | one place to wire objects |
-| Template method | `ReportBuilder` sections | consistent reports |
+## 4. Patterns
+| Pattern | Where |
+|---|---|
+| Strategy | `MealPlanner`, `AlertChannel` |
+| Rules by priority | `AdjustmentRule` list |
+| Repository | data access |
+| Adapter | `GeminiProvider`, `TelegramChannel`, `WebPushChannel` |
+| Domain events | `SevereLowDetected` → `AlertService` |
+| Factory | FastAPI dependencies wire objects |
+| Template method | `ReportBuilder` sections |
 
-## 5. SOLID in practice
-- **S:** one class, one reason to change, one file.
-- **O:** new rule = new class + registration.
-- **L:** every planner returns a validated plan or throws `PlanError`.
-- **I:** small ports; no "god" repository.
-- **D:** use cases receive interfaces in the constructor.
+## 5. SOLID
+One class per file and per job; new rule = new class; every planner returns a
+valid plan or raises `PlanError`; small protocols; services receive
+interfaces through the constructor.
 
-## 6. Domain events
-`ReadingRecorded`, `SevereLowDetected`, `LowUnresolved`, `VeryHighDetected`,
-`LoggingMissed`, `RefillDue`, `BudgetChanged`.
+## 6. Invariants
+Value 20–600 or meter flag `HI`/`LO` · `floor ≤ portions ≤ start` · plan total
+≤ budget · each meal ≤ allocation + 0.5 · quantity multiple of 0.5.
 
-## 7. Invariants (enforced in constructors)
-- Reading value 20–600, or a meter flag `HI`/`LO`.
-- `floor ≤ portions ≤ start`.
-- Plan total ≤ budget; each meal ≤ its allocation + 0.5.
-- Quantities are positive multiples of 0.5.
-
-## 8. Errors
+## 7. Errors
 `ValidationError`, `PlanError`, `AiUnavailableError`, `QuotaExceededError`.
-Domain throws typed errors; use cases translate them to user messages.
+One FastAPI handler maps them to HTTP responses.
 
-## 9. What stays simple
-No dependency-injection framework, no deep inheritance, no base classes used
-only to share code. Prefer composition; use plain functions for pure maths.
+## 8. Web side
+React function components and hooks; no class components. Classes only where
+there is state and behaviour: `ApiClient`, `Outbox`, `PushManager`.
+`classify()` in `web/src/lib/rules/` is a pure function that must pass
+`shared/rule-vectors.json`.

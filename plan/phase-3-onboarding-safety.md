@@ -4,48 +4,42 @@
 Read: [design](../docs/06-ux-design-system.md),
 [screens](../docs/07-screens-spec.md), [stories](../docs/04-user-stories.md).
 
-## 3.1 Design system (`src/ui`)
-`theme.ts`, `Text.tsx` (font by language), `Screen.tsx`, `PrimaryButton.tsx`,
-`Card.tsx`, `ChoiceTile.tsx`, `Chip.tsx`, `StatusBanner.tsx`, `Keypad.tsx`,
-`ReadingRing.tsx`. Load Inter and Noto Nastaliq Urdu.
+## 3.1 Design system (`web/src/ui`)
+CSS variables in `globals.css`; `Button`, `Card`, `ChoiceTile`, `Chip`,
+`StatusBanner`, `Keypad`, `ReadingRing`, `AppShell` (bottom bar on phones,
+side bar from 1024 px). Fonts with `next/font`.
 
 ## 3.2 Languages
-`src/i18n/index.ts`, `en.json`, `ur.json`. Switching to Urdu forces RTL and
-asks to restart. Split JSON by feature if it nears 200 lines
-(`en/onboarding.json`, …).
+`next-intl` with the locale in a cookie; `messages/en/*.json`, `ur/*.json`,
+one per feature; set `<html lang dir>`.
 
-## 3.3 Onboarding (`app/(onboarding)/`)
+## 3.3 Onboarding (`app/start/…`)
 language → consent → screening → about → body → medicines → family → done.
-- `useOnboardingStore.ts` (zustand) holds the draft.
-- `CompleteOnboarding.ts` use case: eligibility → `startingBudget` → save
-  profile, consents, medicines, today's budget.
-- Screening can stop the flow (under 18, pregnant, type 1). Kidney disease
-  sets the flag that hides plans.
+`useOnboardingStore.ts` keeps the draft; submit to `POST /onboarding`.
+Screening can stop the flow; kidney disease hides plans.
 
-## 3.4 Logging (`src/features/logging`)
-`LogReadingScreen.tsx`, `useLogReading.ts`, `RecordReadingUseCase.ts`:
-1. build `GlucoseReading` (validation errors shown inline),
-2. evaluate locally,
-3. navigate to safety or result,
-4. add to outbox, sync.
+## 3.4 Offline classifier and outbox
+```
+lib/rules/classify.ts        mirrors the Python classifier
+lib/rules/classify.test.ts   runs shared/rule-vectors.json
+lib/offline/Outbox.ts        enqueue, flush (single flight)
+lib/offline/store.ts         idb-keyval wrapper
+```
+Remove an item only on success or a 400. Keep the browser's `measuredAt`.
 
-`src/infra/outbox/Outbox.ts`: `enqueue`, `flush` (on start, on reconnect,
-after save); remove only on success or 400.
+## 3.5 Safety screen (`features/safety`)
+`SafetyScreen`, `LowSteps`, `EmergencySteps`, `HighSteps`, `RecheckTimer`
+(stores the end time), `CallButtons` (`tel:1122`).
 
-## 3.5 Safety screen
-`SafetyScreen.tsx`, `LowSteps.tsx`, `EmergencySteps.tsx`, `HighSteps.tsx`,
-`RecheckTimer.tsx`, `CallButtons.tsx` (`Linking.openURL('tel:1122')`).
-- Timer stores its end time, so it survives app restart.
-- Schedule a local notification at +15 minutes.
-- Block hardware back until "I am safe" or a recheck.
+## 3.6 Offline shell
+`public/manifest.webmanifest`, icons, `public/sw.js`: precache `/log`,
+`/safety` and assets; network first for pages; never cache `/api`.
 
-## 3.6 Home
-Greeting, `ReadingRing`, log button, `RotiMeter`, placeholder meal cards,
-activity tip, disclaimer. Loading, empty, offline states.
+## 3.7 Home
+Ring, log button, roti meter, meal placeholders, activity tip, disclaimer.
 
 ## Done when
-- [ ] Onboarding completes in both languages.
-- [ ] In airplane mode, 62 opens the low screen at once and syncs later.
-- [ ] 50 opens the emergency screen; "call 1122" opens the dialler.
+- [ ] Onboarding works in both languages at 360 and 1440 px.
+- [ ] After one visit, airplane mode: log 62 → safety screen.
 - [ ] 320 with confusion shows call buttons and **no** sugar step.
-- [ ] Font scale 1.4 does not clip buttons.
+- [ ] Vitest passes the same vectors as pytest.

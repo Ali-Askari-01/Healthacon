@@ -14,12 +14,12 @@ Novo iNovo (Pakistan); BeatO earns from devices, subscriptions, marketplace.
 ## 2. Go to market
 1. Finale: live demo and clinician endorsement.
 2. Pilot: 2–3 Karachi pharmacies and 1 clinic before Ramadan 2027.
-3. Enrolment by QR at the pharmacy counter; a family member helps set up.
+3. Enrolment by QR that opens the website at once; no store download.
 4. Expand city by city after retention data.
 
 ## 3. Cost
-Build and demo: zero. A pilot stays free only within the free limits; real
-patient use will need a paid AI tier and backups. Say this openly if asked.
+Build and demo: zero rupees. Vercel's free plan is non-commercial, and real
+patient use will need paid hosting, a paid AI tier and backups. Say this openly if asked.
 
 ## 4. Pitch outline (10 slides)
 1. A mother, a glucometer, a son abroad.
@@ -51,7 +51,8 @@ Use a fictional patient. No real health data on screen.
 |---|---|
 | Is the AI giving medical advice? | No. Fixed, versioned rules decide. |
 | Who checked the numbers? | Name the reviewer, or say review is pending. |
-| What if there is no internet? | Safety and basic plan work offline. |
+| What if there is no internet? | After one visit, safety and the saved plan work offline. |
+| Why a website? | Opens from a link or QR, works on any device, nothing to install. |
 | Why Telegram? | Free and automatic; WhatsApp later with funding. |
 | How is this different? | Desi portions, one reading, family abroad. |
 

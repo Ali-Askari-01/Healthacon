@@ -42,11 +42,12 @@ Check text contrast reaches 4.5:1. Dark mode is out of scope.
 | Body | Inter | Noto Nastaliq Urdu | 18 / 28 (Urdu 18 / 38) |
 | Caption | Inter | Noto Nastaliq Urdu | 15 / 22 (Urdu 16 / 32) |
 
-Both fonts are free (SIL OFL). Respect the system font scale up to 1.4.
+Both fonts are free (SIL OFL). Load both with `next/font`. Use `rem` so browser zoom to 200% works.
 
 ## 5. Spacing and shape
-8-point grid. Screen padding 20. Card radius 20. Button height 56.
-Minimum touch target 48 × 48 dp.
+8-point grid. Page padding 16 (phone), 32 (desktop). Card radius 20. Button
+height 56. Minimum touch target 48 × 48 px. Colours are CSS variables used
+through Tailwind CSS.
 
 ## 6. Signature element: the roti meter
 The day's budget is a row of small round "roti" tokens. Eaten portions are
@@ -77,7 +78,8 @@ Warm, short, respectful ("aap"). Say what to do, not what went wrong.
 ## 9. Accessibility
 - Screen-reader labels on every control.
 - Never rely on colour alone.
-- RTL layout in Urdu; use `start`/`end`, not `left`/`right`.
+- `dir="rtl"` in Urdu; use logical classes (`ms-`, `me-`, `start-`, `end-`).
 - Charts and numbers stay left-to-right.
-- Optional read-aloud button (device TTS; Urdu voice varies by phone).
-- Vibration plus sound on safety screens.
+- Optional read-aloud (browser speech; Urdu voice varies by device).
+- Keyboard reachable, visible focus ring, semantic HTML.
+- Safety screens use `role="alert"`; vibrate where the browser allows.

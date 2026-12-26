@@ -15,15 +15,23 @@ Free tiers change. Re-check before the demo.
 | Gemini terms: do not send personal info to unpaid services; 18+ | https://ai.google.dev/gemini-api/terms-archive/terms_11_20_25 (archived) |
 | Supabase free: 500 MB, 1 GB files, 500k invocations, pauses when idle, no backups | https://fastero.com/blog/supabase-free-tier |
 | Supabase default email is very limited; anonymous sign-in limited per IP | https://supabase.com/docs/guides/auth/rate-limits |
-| Android remote push not available in Expo Go | https://docs.expo.dev/versions/latest/sdk/notifications/ |
-| Expo SDK 58 released after 57; use current stable | https://expo.dev/changelog/sdk-58 |
-| Local APK build with prebuild + Gradle | https://docs.expo.dev/guides/local-app-production/ |
 | Hypoglycaemia levels <70, <54, severe | https://diabetesjournals.org/care |
 | Break fast <70 or >300; recheck 70–90 | https://idf.org/media/uploads/2024/08/DAR-guide-to-safe-fast-EN.pdf |
 | DaR–ADA–IDF guideline update in 2026 | https://idf.org/news/updated-dar-guidelines-and-risk-calculator/ |
 | Ramadan 2027 expected 8 or 9 Feb | https://arynews.tv/ramadan-2027-start-and-end-dates-revealed-in-pakistan |
 | 1122 is the ambulance number in Sindh | https://www.dawn.com/news/1692460 |
 | Cloudflare Workers AI: 10,000 free neurons a day | https://developers.cloudflare.com/workers-ai/platform/pricing/ |
+
+## Web stack (searched 26 Dec 2026)
+| Finding | Source |
+|---|---|
+| Vercel Hobby is for non-commercial personal use | https://vercel.com/docs/limits/fair-use-guidelines |
+| Hobby functions up to 300 s; cron at most daily | https://vercel.com/docs/functions/configuring-functions/duration |
+| FastAPI deploys on Vercel with zero configuration | https://vercel.com/kb/guide/ship-a-fastapi-app-on-vercel |
+| Render free services sleep after 15 minutes | https://render.com/articles/do-render-apps-sleep-or-have-cold-starts |
+| iPhone web push needs iOS 16.4+ and home-screen install | https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados |
+| Supabase JWTs can be verified with JWKS | https://supabase.com/docs/guides/auth/signing-keys |
+| Next.js 16 is the current major version | https://nextjs.org/blog |
 
 ## Not confirmed
 - HealthaCon criteria and format: nothing found online.

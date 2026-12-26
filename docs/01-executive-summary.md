@@ -9,7 +9,8 @@
 
 ## Solution
 **Shakar Saathi**: log sugar once a day, get a desi meal plan that adjusts
-to your readings, in Urdu or English.
+to your readings, in Urdu or English. A responsive website that can be added
+to the home screen; nothing to download from a store.
 
 | Pillar | What the user gets |
 |---|---|
@@ -25,7 +26,7 @@ to your readings, in Urdu or English.
 3. A deterministic, versioned rule engine makes safety decisions. AI only
    reads photos, proposes meals inside the budget, and words messages.
 4. Low friction for older users: big buttons, Urdu, photo input.
-5. Runs entirely on free tiers, so a pilot costs nothing to host.
+5. Built and hosted entirely on free tiers: the prototype costs nothing.
 
 ## Who benefits
 - **Patient:** knows what to eat today without counting.
@@ -41,7 +42,7 @@ Free for patients. Revenue from pharma patient-support programmes
 | Date | Milestone |
 |---|---|
 | 26 Dec 2026 | Documents complete, build starts |
-| 31 Dec 2026 | Submission: Android APK, demo video, deck |
+| 31 Dec 2026 | Submission: live website, demo video, deck |
 | 1–18 Jan 2027 | Clinician review, pharmacy LOI, rehearsal |
 | 19 Jan 2027 | Finale at ICCBS |
 | ~8–9 Feb 2027 | Ramadan (moon sighting decides): pilot window |
@@ -54,4 +55,6 @@ Free for patients. Revenue from pharma patient-support programmes
 - Clinical thresholds are placeholders pending review.
 - Food values are partly from a Pakistan carb-counting guide, partly estimates.
 - Free AI tier is suitable for a demo, not for real patient data at scale.
+- Free web hosting is for non-commercial use; a paid pilot needs a new plan.
+- Web reminders are less dependable than a native app's.
 - Not a medical device. It never changes medicine.

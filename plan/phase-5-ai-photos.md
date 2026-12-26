@@ -2,44 +2,38 @@
 
 **Goal:** photo input that always asks before saving.
 Read: [AI design](../docs/14-ai-design.md), [API](../docs/13-api-spec.md),
-[security](../docs/17-security-privacy.md) §5.
+[security](../docs/17-security-privacy.md).
 
-## 5.1 Function
-`functions/analyze-photo/index.ts`
+## 5.1 API
 ```
-_shared/ai/prompts/meter.ts
-_shared/ai/prompts/plate.ts
-_shared/ai/schemas.ts          MeterRead, RecognisedItem (zod)
-_shared/usecases/AnalyzeMeter.ts
-_shared/usecases/AnalyzePlate.ts
+routers/photos.py          multipart, size and magic-byte check
+ai/prompts/meter.py  plate.py
+ai/schemas.py              MeterRead, RecognisedItem
+services/analyze_meter.py  analyze_plate.py
+routers/food_logs.py       repositories/food_logs.py
 ```
-Steps: auth → usage limit → check size and MIME → call `AiProvider` →
-validate → compute portions from the database → return. Never write the image.
+Consent check → usage limit → call provider → validate → portions from the
+database. Bytes stay in memory.
 
-## 5.2 App capture
-`src/infra/camera/PhotoCapture.ts`: pick or take, resize to 1024 px, JPEG,
-strip metadata by re-encoding, return base64.
+## 5.2 Web
+```
+lib/image/resize.ts        canvas to 1024 px JPEG (drops metadata)
+features/logging/PhotoButton.tsx
+features/logging/ConfirmReading.tsx
+app/ate/page.tsx  features/ate/{FoodInput,RecognisedList,PortionRange}.tsx
+```
+Use `<input type="file" accept="image/*" capture="environment">`: camera on
+phones, file picker on desktop.
 
-## 5.3 Meter flow
-`MeterPhotoButton.tsx` → `useMeterPhoto.ts` → `ConfirmReadingSheet.tsx`
-("We read 112. Correct?"). Yes saves with `source:'photo'`; Edit opens the
-keypad. mmol/L → show the converted value and confirm.
+## 5.3 Fallbacks
+AI consent off → hide photo buttons. `AI_UNAVAILABLE` or `QUOTA_EXCEEDED` →
+"Please type it this time." Manual dish search needs no AI.
 
-## 5.4 What I ate
-`app/ate.tsx`, `FoodInput.tsx` (photo or text), `RecognisedList.tsx` with
-quantity steppers, `PortionRange.tsx`, `SaveFoodLog.ts` → `food_logs`.
-Manual "add dish" search works without AI.
-
-## 5.5 Consent and fallback
-If AI consent is off, hide camera buttons and keep manual entry.
-On `AI_UNAVAILABLE` or `QUOTA_EXCEEDED` show: "Please type it this time."
-
-## 5.6 Measure
-Run the evaluation set; note correct reads out of total in
-`docs/23-research-notes.md`.
+## 5.4 Measure
+Run the evaluation set; record real accuracy in the research notes.
 
 ## Done when
-- [ ] 8 of 10 meter photos read correctly, the rest are safe to correct.
+- [ ] 8 of 10 meter photos read correctly, others easy to correct.
 - [ ] "2 roti aur daal" matches two dishes.
-- [ ] No save without confirmation.
-- [ ] Airplane mode gives a clear manual path.
+- [ ] Nothing saves without confirmation.
+- [ ] Works on Android Chrome and iPhone Safari.

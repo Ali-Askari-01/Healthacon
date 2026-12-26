@@ -1,22 +1,23 @@
 # Product Requirements Document (PRD)
 
-Version 1.0 · 26 Dec 2026 · Owner: product lead
+Version 2.0 (web) · 26 Dec 2026 · Owner: product lead
 
 ## 1. Vision
 Every Pakistani with type 2 diabetes knows what to eat today and gets help
-fast when sugar goes wrong.
+fast when sugar goes wrong, from any phone or computer with a browser.
 
 ## 2. Goals for the hackathon
 - G1 One complete loop: log → classify → plan → alert → report.
-- G2 Works on a mid-range Android phone, in Urdu and English.
-- G3 Safety screen works with no internet.
-- G4 Zero running cost.
+- G2 A responsive website: phone first, also tablet and desktop, Urdu and English.
+- G3 Installable to the home screen; safety screen works with no internet
+  after the first visit.
+- G4 **Not one rupee spent** on build, hosting or tools.
 
 ## 3. Non-goals
 - Medicine or insulin dose advice.
 - Type 1 diabetes, pregnancy, children under 18.
-- iOS release (Apple's developer account is paid).
-- Play Store listing (registration fee). We share a signed APK.
+- Native Android or iOS apps.
+- A paid domain (we use the free `vercel.app` address).
 - CGM or glucometer Bluetooth integration.
 - Payments, marketplace, pharmacy dashboard.
 
@@ -30,13 +31,14 @@ fast when sugar goes wrong.
 | F6 | Adaptive carb budget | Must |
 | F9 | Family alerts (Telegram) | Must |
 | F11 | Doctor PDF report | Must |
+| F15 | Responsive, installable web app | Must |
 | F2b | Meter photo reading | Should |
 | F5 | Weekly plan | Should |
 | F7 | Plate photo / "what I ate" | Should |
 | F8 | Activity suggestions | Should |
-| F10 | Refill reminders | Should |
+| F10 | Refill reminders (web push) | Should |
 | F12 | Ramadan mode (basic) | Could |
-| F13 | Read-aloud of tips (device TTS) | Could |
+| F13 | Read-aloud of tips (browser speech) | Could |
 | F14 | Voice input | Won't (now) |
 
 **Cut order when late:** F13, F12, F7, F5, F2b.
@@ -54,33 +56,30 @@ fast when sugar goes wrong.
 |---|---|---|
 | Time to log a reading | under 10 s | under 10 s |
 | Safety screen appears | under 1 s, offline | same |
+| First load on a mid phone, 4G | under 3 s | same |
 | Meter photo read correctly | 8 of 10 demo photos | 90% |
 | Logs 3+ times a week | n/a | 60% |
-| Active at 12 weeks | n/a | 50% |
 | Lows followed by a recheck | n/a | 80% |
 | Users adding a family contact | n/a | 40% |
 | Doctors find report useful | 2 informal reviews | 70% |
 
-## 7. Dependencies
-- Supabase free project.
-- Google AI Studio free API key (18+ account).
-- Telegram bot (free, from BotFather).
-- Android Studio for local builds.
+## 7. Dependencies (all free)
+GitHub · Vercel Hobby · Supabase Free · Google AI Studio key · Telegram bot.
 
 ## 8. Assumptions
-- Patient or a family member can use a smartphone.
-- Glucometer readings are in mg/dL (mmol/L is detected and confirmed).
+- Patient or a family member can use a phone browser.
+- Readings are in mg/dL (mmol/L is detected and confirmed).
 - A family member is willing to install Telegram.
 
 ## 9. Open questions
 | Question | Owner | Needed by |
 |---|---|---|
-| HealthaCon criteria and submission format | Team | 28 Dec |
+| Does HealthaCon accept a web app? The concept said "mobile app" | Team | 27 Dec |
+| Criteria and submission format | Team | 28 Dec |
 | Which clinician reviews rules | Team | 5 Jan |
-| Is Telegram acceptable to target families | Pilot interviews | pilot |
 
 ## 10. Release criteria
 - All Must items pass acceptance in [04](04-user-stories.md).
-- Rule engine tests pass, including every boundary value.
-- No secrets in the app bundle.
-- Demo runs on a physical phone twice without a crash.
+- Rule tests pass in Python and TypeScript with the same test cases.
+- No secrets in the browser bundle.
+- Demo runs on the live URL, on a phone and a laptop, twice without a failure.

@@ -1,82 +1,71 @@
-# Team Work Split — Shakar Saathi
+# Team Work Split — Shakar Saathi (web)
 
 Team: **Ali Askari · Ali Abbas · Murtaza · Kashan · Ali Arshad**
+Stack: **Next.js · FastAPI · Supabase** · free services only.
 Submit: **Thu 31 Dec 2026**. Finale: **19 Jan 2027**.
 Day-by-day tasks: [team-daily-plan.md](team-daily-plan.md).
 
-Roles are a starting proposal. Swap them on day 1 if someone's skills fit
-another role better, then edit this file.
+Roles are a proposal. Swap on day 1 if skills fit better, then edit this file.
 
 ## 1. Who does what
-| Person | Role | In one line | Backup |
+| Person | Role | Mostly | Backup |
 |---|---|---|---|
-| Ali Askari | Lead + Engine | safety rules, planner, backend, alerts | Ali Abbas |
-| Ali Abbas | Reports + Review | reports, family and medicine, safety testing | Ali Askari |
-| Murtaza | Mobile: main flow | design, onboarding, logging, safety | Kashan |
-| Kashan | Mobile + AI photos | meter and plate photos, plan screen | Murtaza |
+| Ali Askari | Lead + Engine | Python rules, planner, API core, offline, deploy | Ali Abbas |
+| Ali Abbas | Reports + Review | Python endpoints and pages: report, family, medicines | Ali Askari |
+| Murtaza | Web: main flow | Next.js design, onboarding, logging, safety, home | Kashan |
+| Kashan | Web + AI | photos, plan page, push notifications | Murtaza |
 | Ali Arshad | Content, QA, Pitch | food data, Urdu, testing, video, deck | Ali Abbas |
 
-Ali Askari has taken the hardest parts: see [lead-hard-part.md](lead-hard-part.md).
+Lead's detailed guide: [lead-hard-part.md](lead-hard-part.md).
 
 ## 2. Ownership (only the owner edits these)
-### Ali Askari
-- Repo, CI, `scripts/`, `supabase/migrations/`, secrets, merging
-- `packages/core/`: types, ports, rules, budget, planner
-- `record-reading`, `generate-plan`, alerts, Telegram, cron, `delete-account`
-- Offline outbox, release APK
+**Ali Askari** — repo, CI, Vercel, secrets, `scripts/`, `shared/rules*`,
+`supabase/`, `api/app/{core,domain,rules,planner}`, readings, home, plans,
+alerts and jobs, `web/src/lib/{rules,offline,api}`, service worker.
 
-### Ali Abbas
-- Report builder and chart (`core/src/report/`), reports screen, PDF share
-- Refill calculator, family screens, medicine screens
-- Reviews and tests all safety rules; Ramadan policy (only if time)
+**Ali Abbas** — `api/app/reports`, contacts and medicines routers and
+repositories, refill logic, reports / family / medicines pages, safety review
+and tests, Ramadan (if time).
 
-### Murtaza
-- `apps/mobile/src/ui/`, theme, fonts, i18n setup
-- Onboarding, log reading, safety screens, home, settings
+**Murtaza** — `web/src/ui`, layout, fonts, languages, landing, onboarding,
+log, safety screen, home, settings.
 
-### Kashan
-- `analyze-photo` and its prompts
-- Camera, meter confirm, "What I ate", plan screen
-- Local reminders
+**Kashan** — photo endpoints and prompts, image resize, confirm reading,
+"What I ate", plan page, push subscribe and install hint.
 
-### Ali Arshad
-- `supabase/seed/foods.csv` (50 dishes) and `foods.json`
-- Urdu translation and proofreading
-- Manual testing, demo data, video, deck, submission
-- Contact organisers and a doctor or dietitian
+**Ali Arshad** — `shared/foods.json`, Urdu messages, manual testing on phones
+and laptop, demo data, video, deck, submission, organisers and clinician.
 
-## 3. Handoffs (who waits for whom)
+## 3. Handoffs
 | From → To | What | When |
 |---|---|---|
-| Askari → everyone | types, ports, fake data | Sat night |
-| Askari → Murtaza | classifier (safety screen) | Sat night |
-| Askari → all app work | Supabase URL, key, client | Sun noon |
-| Arshad → Askari | `foods.csv` | Sun morning |
-| Askari → Kashan | planner (plan screen) | Mon noon |
-| Askari → Abbas | rules ready for review | Sun night |
+| Askari → everyone | live skeleton, API types, fake data | Sat night |
+| Askari → Murtaza | TypeScript `classify` | Sat night |
+| Arshad → Askari | `foods.json` | Sun morning |
+| Askari → all web work | live auth and readings API | Sun noon |
 | Murtaza → Kashan, Abbas | UI components | Sun noon |
-| Everyone → Arshad | working features to test | from Mon |
+| Askari → Kashan | plans API | Mon noon |
+| Askari → Abbas | rules ready for review | Sun night |
+| Everyone → Arshad | features to test | from Mon |
 
-Never wait idle: use the interface with fake data and swap in the real code
-later.
+Never wait: build against the [API spec](../docs/13-api-spec.md) with fake data.
 
-## 4. Git rules (avoid conflicts)
-1. Never push directly to `main`; open a pull request.
-2. Branch name: `name/feature`, for example `murtaza/safety-screen`.
-3. Small pull requests, at least two a day.
-4. `git pull origin main` before starting and before pushing.
-5. Text files are one per feature (`en/logging.json`, `ur/logging.json`).
-6. Never commit `.env`, keys or the keystore.
-7. No file over 200 lines.
+## 4. Git rules
+1. No direct push to `main`; open a pull request.
+2. Branch `name/feature`. Small pull requests, two a day.
+3. `git pull origin main` before starting and before pushing.
+4. One message file per feature.
+5. Never commit `.env` or keys.
+6. No file over 200 lines.
 
-First-time setup for each member (Ali Askari invites you on GitHub first):
+First-time setup (after Ali Askari invites you):
 ```
 git clone https://github.com/Ali-Askari-01/Healthacon.git
 cd Healthacon
 git config user.name "Your Name"
 git config user.email "your-github-email"
 ```
-Daily work:
+Daily:
 ```
 git checkout main
 git pull
@@ -87,25 +76,17 @@ git push -u origin yourname/feature
 ```
 
 ## 5. Daily rhythm
-| Time | What (15 minutes each) |
-|---|---|
-| 10:00 | Stand-up: done, doing, blocked |
-| 16:00 | Integration: merge and run on one phone |
-| 22:00 | Demo of the day, plan tomorrow |
+10:00 stand-up · 16:00 merge and test the live URL · 22:00 demo and plan.
+Message format: `Done / Next / Blocked`. Stuck 45 minutes? Ask your backup.
 
-WhatsApp message format: `Done: … / Next: … / Blocked: …`
-Stuck for 45 minutes? Say so. The backup person helps.
+## 6. AI coding tools
+Give `CLAUDE.md`, the phase file and linked docs. One task at a time. Read
+before committing. Askari writes safety code; **Abbas must approve it**.
 
-## 6. Using AI coding tools
-Give the tool `CLAUDE.md`, your phase file and the docs it links. Ask for one
-task at a time. Read the code before committing. Safety code needs a second
-person's review: Askari writes it and **Abbas must approve** any rule change.
-
-## 7. Definition of done
-Works on a real phone · both languages · offline and error states handled ·
-tests pass for logic · merged into `main`.
+## 7. Done means
+Works on the live URL on a phone and a laptop · both languages · offline and
+error states · tests pass · merged.
 
 ## 8. If we fall behind
-Cut in this order: read-aloud, Ramadan, plate photo, weekly plan, meter photo.
+Cut: read-aloud, Ramadan, plate photo, weekly plan, meter photo.
 Never cut: safety screen, logging, daily plan, family alert, doctor report.
-Ali Askari makes the final call at the 22:00 demo.

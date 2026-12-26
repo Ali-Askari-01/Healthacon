@@ -1,68 +1,61 @@
 # Security and Privacy
 
 ## 1. Data classes
-| Data | Sensitivity |
-|---|---|
-| Readings, medicines, conditions | high |
-| Family name, phone, chat id | high |
-| Name, age, city | medium |
-| Food list, rules | public |
-
-Never collected: CNIC, payment data, location tracking, contacts list.
+High: readings, medicines, conditions, family name/phone/chat id.
+Medium: name, age, city. Public: food list, rules.
+Never collected: CNIC, payments, location tracking, contacts list.
 
 ## 2. Threats and controls
 | Threat | Control |
 |---|---|
-| User reads another user's data | RLS on every table; test it |
-| Secret leaked from APK | only URL and publishable key in app |
-| Stolen Telegram link | random 128-bit code, single use, 24 h, contact name shown to patient |
-| Fake webhook or cron call | secret headers, constant-time compare |
-| Spam of anonymous accounts or AI quota | per-user and per-IP limits |
-| Malicious image or text to AI | schema-only output, known ids |
-| Oversized upload | 1 MB cap, MIME check |
-| Lost phone | session encrypted at rest; delete data from settings |
-| Secret committed to git | `.env` ignored, GitHub secret scanning |
-| Dependency risk | lockfile, `npm audit` before release |
+| Reading another user's data | user id only from verified JWT; scoped repositories; tests |
+| Direct database access with public key | RLS on all tables, no policies |
+| Secret in browser bundle | no secrets in `NEXT_PUBLIC_*`; check the build |
+| Cross-site scripting | React escaping, no `dangerouslySetInnerHTML`, CSP |
+| Clickjacking | `frame-ancestors 'none'` |
+| Forged webhook or cron | secret header, constant-time compare |
+| Stolen Telegram link | random 128-bit, single use, 24 h |
+| Spam accounts, AI quota abuse | per-user and per-IP limits |
+| Malicious upload | 1 MB cap, type and magic-byte check, never written to disk |
+| Cached health data on shared computer | "Sign out and erase" clears IndexedDB and caches |
+| Secret in git | `.env*` ignored, GitHub secret scanning |
 
-## 3. Auth
-- Anonymous sign-in creates a real user with a JWT.
-- Session stored encrypted: AES key in SecureStore, data in AsyncStorage.
-- Known limit: uninstalling loses the account. Later: link Google sign-in.
+## 3. Headers (set in `next.config`)
+`Content-Security-Policy`, `Strict-Transport-Security`,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+`Permissions-Policy` allowing only the camera on our origin.
 
-## 4. Function checklist
-- [ ] Verify JWT and take user id from it, never from the body.
-- [ ] Validate input with zod.
-- [ ] Service role key used only server-side.
+## 4. Auth
+Anonymous Supabase user; token in the browser's storage, so XSS protection
+matters. Clearing browser data loses the account. Later: link Google sign-in.
+
+## 5. API checklist
+- [ ] Every route depends on `current_user` except health, webhook, jobs.
+- [ ] Pydantic models reject unknown fields.
 - [ ] No health values or names in logs.
-- [ ] Generic error messages to clients.
+- [ ] Generic messages for server errors.
+- [ ] `/docs` disabled or protected in production.
 
-## 5. Consent
-Three separate consents, each versioned:
+## 6. Consent (versioned, withdrawable)
 1. Store my health data (required).
-2. Send photos or food text to an AI service that may use them to improve
-   its products (optional; off means manual entry only).
+2. Send photos or food text to an AI service that may use them to improve its
+   products (optional; off means manual entry).
 3. Share alerts with a named family member (optional).
-Language is plain Urdu or English. Each can be withdrawn.
 
-## 6. Retention and rights
-- Photos: processed in memory, never stored.
-- Data kept until the user deletes it; "Delete my data" removes everything.
-- Export: the PDF report plus a JSON export (later).
-- Logs: platform defaults, no health content.
+## 7. Retention and rights
+Photos processed in memory only. Data kept until deleted; "Delete my data"
+removes the auth user and all rows.
 
-## 7. Legal posture
-Pakistan's data-protection bill was not enacted as of the concept note; check
-again before launch. Follow GDPR-style principles. Brand-neutral content only;
-check DRAP promotion rules before any pharma sponsor.
+## 8. Legal posture
+Check Pakistan's data-protection law status before launch; follow GDPR-style
+practice. Brand-neutral content; check DRAP rules before any pharma sponsor.
 
-## 8. Not a medical device
-Show on onboarding, plans and reports: "Your doctor's advice comes first."
-No diagnosis, no dose advice.
-
-## 9. Incident plan
-1. Revoke the leaked key. 2. Pause the affected function. 3. Review logs.
-4. Tell affected users plainly. 5. Write the cause and the fix.
+## 9. Not a medical device
+"Your doctor's advice comes first." No diagnosis, no dose advice.
 
 ## 10. Before real patients
-Clinician sign-off, paid or no-training AI terms, backups (free tier has
-none), legal review, and a named person who handles deletion requests.
+Clinician sign-off, no-training AI terms, backups, commercial hosting plan,
+legal review, a named person for deletion requests.
+
+## 11. If a key leaks
+Revoke it, redeploy, review logs, tell affected users, record the fix.

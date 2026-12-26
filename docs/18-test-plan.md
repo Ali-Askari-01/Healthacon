@@ -6,9 +6,12 @@ Safety rules > data isolation > alerts > plan limits > UI.
 ## 2. Levels
 | Level | Tool | Scope |
 |---|---|---|
-| Unit | Jest | `packages/core` (100% of rule branches) |
-| Integration | local scripts against Supabase | functions, RLS |
-| Manual | physical Android phone | journeys, Urdu, offline |
+| Unit (API) | pytest | domain, rules, planner |
+| Unit (web) | Vitest | `classify`, outbox |
+| API | pytest + FastAPI TestClient with fake repos | endpoints |
+| Manual | phone and laptop on the live URL | journeys, Urdu, offline |
+
+`shared/rule-vectors.json` runs in **both** pytest and Vitest.
 
 ## 3. Boundary values (fasting)
 | Value | Expected |
@@ -21,7 +24,7 @@ Safety rules > data isolation > alerts > plan limits > UI.
 | 181, 299 | HIGH |
 | 300 | VERY_HIGH |
 | 112 + confusion | SEVERE_LOW |
-| 320 + confusion | VERY_HIGH + EMERGENCY_CALL, no sugar step |
+| 320 + confusion | VERY_HIGH + emergency call, no sugar step |
 | 90 + sweating | LOW |
 | meter LO / HI | SEVERE_LOW / VERY_HIGH |
 
@@ -40,33 +43,28 @@ Safety rules > data isolation > alerts > plan limits > UI.
 | L, L in 7 days | doctor flag |
 | start 9, H×4 | not below 8 |
 
-## 5. Planner
-- For budgets 8–12 across 100 seeds: totals never exceed budget.
-- Treat only when flag is true. Kidney flag → no plan.
-- AI returns bad JSON, unknown id or too many portions → fallback.
+## 5. Planner and AI
+Budgets 8–12 over 100 seeds never exceed budget · kidney flag → no plan · bad
+AI JSON, unknown id or too many portions → rule planner.
 
 ## 6. Alerts
-- Same reading sent twice → one alert.
-- Low then 85 within 15 min → no family alert.
-- Low with no recheck → alert after 30 min.
-- Unlinked contact → nothing sent, app shows warning.
+Same reading twice → one alert · low then 85 → none · low with no recheck →
+alert after 30 min · two `due` calls at once → one message.
 
-## 7. Manual demo script
-1. Fresh install, Urdu onboarding.
-2. Log 112 → plan appears.
-3. Log 195 two days (seeded) → budget drops with reason.
-4. Airplane mode, log 62 → safety screen.
-5. Online → family Telegram message arrives.
-6. Photograph a meter and a plate.
-7. Share the PDF.
+## 7. Security
+No token → 401 · B using A's ids → 404 · publishable key reads no table ·
+secrets absent from the browser bundle · wrong cron secret → 401.
 
-## 8. Device checks
-Small screen, font scale 1.4, RTL, notification permission denied, camera
-denied, no network, slow network.
+## 8. Responsive and browser
+360, 768, 1440 px · Chrome Android, Safari iPhone, desktop Chrome/Edge · RTL ·
+200% zoom · keyboard only · offline reload of `/log` and `/safety` · camera
+and notification permission denied.
 
-## 9. Exit criteria
-No open safety or data-isolation bug. All §3–§6 pass. Demo script passes twice.
+## 9. Demo script
+Open link on phone → Urdu onboarding → log 112 → plan → two seeded high days →
+airplane mode, log 62 → reconnect → family Telegram → meter and plate photo →
+PDF on laptop.
 
-## 10. Bug severity
-S1 safety or privacy (fix now) · S2 core loop broken (fix today) ·
-S3 cosmetic (backlog).
+## 10. Exit criteria
+No open safety or isolation bug; §3–§7 pass; demo passes twice.
+Severity: S1 safety or privacy (now) · S2 core loop (today) · S3 cosmetic.

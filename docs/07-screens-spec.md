@@ -1,77 +1,76 @@
-# Screen Specifications
+# Screen and Responsive Specification
 
-## Navigation map
-```
-(onboarding) language → consent → screening → about → body → meds → family → done
-(tabs)       Home · Plan · + Log · Reports · More
-(modals)     log-reading · safety · ate
-More         medicines · family · ramadan · settings · delete data
-```
+## Routes
+| Route | Screen |
+|---|---|
+| `/` | landing: what it is, "Start" button |
+| `/start/*` | language, consent, screening, about, body, medicines, family |
+| `/home` | today |
+| `/log` | log reading |
+| `/safety` | low, emergency, very high |
+| `/plan` | week plan |
+| `/ate` | what I ate |
+| `/reports` | chart and PDF |
+| `/more/*` | medicines, family, ramadan, settings |
+
+## Breakpoints (mobile first)
+| Width | Layout | Navigation |
+|---|---|---|
+| < 640 px | one column | bottom bar, big centre "Log" |
+| 640–1023 px | two-column cards | bottom bar |
+| ≥ 1024 px | content max 1100 px, two or three columns | left side bar |
+
+Design at 360 px first. Nothing scrolls sideways. Touch targets ≥ 48 px.
 
 ## Home
 ```
-┌──────────────────────────────┐
-│ Assalam-o-Alaikum, Rukhsana  │
-│        ◯  112 mg/dL          │
-│          In range ✓          │
-│  [  Log sugar  ]             │
-│  ●●●●●○○○○  4 of 9 left      │
-│  Breakfast   1 paratha-free… │
-│  Lunch       1 roti + daal   │
-│  Dinner      …               │
-│  🚶 15 min walk after dinner  │
-│  Your doctor's advice first  │
-└──────────────────────────────┘
+Phone                         Desktop
+┌─────────────────┐   ┌────┬──────────────┬─────────────┐
+│ Salam, Rukhsana │   │Nav │ Ring + Log   │ Today meals │
+│   ◯ 112 mg/dL   │   │    │ Roti meter   │             │
+│  [ Log sugar ]  │   │    │ Activity tip │ 7-day trend │
+│ ●●●●●○○○○ 4/9   │   └────┴──────────────┴─────────────┘
+│ Meals…          │
+│ 🚶 Walk tip      │
+└──[Home Plan + Reports More]
 ```
-States: no reading yet, offline badge, low-in-last-24h banner, doctor flag.
+States: no reading yet, offline badge, low in last 24 h, doctor flag.
 
 ## Log reading
-Big number, keypad, tag chips, symptom chips, `HI` / `LO`, camera button.
-Primary: "Save". Photo path: camera → spinner → "We read **112**. Correct?"
-with Yes / Edit. If unreadable: keypad with a short apology.
+Large number, keypad (`inputmode="numeric"` on phones, keyboard on desktop),
+tag chips, symptom chips, `HI` / `LO`, photo button. Photo path: camera or
+file → spinner → "We read **112**. Correct?" Yes / Edit.
 
-## Safety screen (full screen, red header)
+## Safety screen (full viewport, red header)
 | Element | LOW | SEVERE_LOW | VERY_HIGH |
 |---|---|---|---|
 | Headline | Low sugar | Emergency | Very high sugar |
 | Steps | Take fast sugar | Help needed now | Water; doctor today |
 | Timer | 15:00 | none | none |
 | Buttons | Recheck, Call family | Call 1122, Call family | Call doctor/family |
-Back button is disabled until the user confirms "I am safe" or rechecks.
 
-## Plan
-Day strip (7 days). Meal cards. Each dish: name, quantity, portions, swap.
-Footer: day total vs budget. Treat badge on allowed days.
+Buttons use `tel:` links; the number is also printed for desktop users.
+Leaving asks for "I am safe" or a recheck.
 
-## What I ate
-Camera / gallery / text box. Result list with quantity steppers and a portion
-range ("2–3 portions"). Button: "Add to today".
+## Other screens
+- **Plan:** day strip, meal cards (grid on desktop), swap, total vs budget.
+- **What I ate:** photo or text, quantity steppers, portion range.
+- **Medicines:** list with days left; add form.
+- **Family:** contacts, "Send Telegram link", status, toggles, alert history.
+- **Reports:** 7 / 30 days, chart, stats, "Download PDF", "Share".
+- **Ramadan:** screening, warning, Sehri and Iftar cards, timings.
 
-## Medicines
-List with days left. Add form: name, type (metformin, sulfonylurea, insulin,
-other), units per dose, doses per day, units in pack, pack start date.
-
-## Family
-Add name, relation, phone. "Send Telegram link" opens the share sheet.
-Status: Waiting / Linked. Toggles: alerts, weekly summary. Alert history.
-
-## Reports
-Range chips 7 / 30. Chart. Stats row. "Share PDF".
-
-## Ramadan
-Screening → risk message → toggle mode → Sehri and Iftar cards → timings.
+## Install and permission prompts
+- After the first successful reading, offer "Add to home screen".
+  iPhone needs written steps: Share → Add to Home Screen.
+- Ask for notifications only after a tap on "Remind me".
 
 ## Onboarding rules
-- Screening asks "Do you take insulin or a sugar-lowering tablet such as
-  glibenclamide or gliclazide?" Yes / No / Not sure. It cannot be skipped.
 - One question group per screen with a progress bar.
-- Defaults pre-selected where safe.
-- "Skip" for family and medicines.
+- "Do you take insulin or a sugar-lowering tablet such as glibenclamide or
+  gliclazide?" Yes / No / Not sure. It cannot be skipped.
+- Family and medicines can be skipped.
 
 ## Required states for every data screen
-| State | Behaviour |
-|---|---|
-| Loading | skeleton, not a blank screen |
-| Empty | explain and offer one action |
-| Error | plain words, retry button |
-| Offline | cached data with an "offline" badge |
+Loading skeleton · empty with one action · error with retry · offline with
+cached data and a badge.

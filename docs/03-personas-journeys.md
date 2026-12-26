@@ -32,7 +32,7 @@ Personas are design assumptions. Validate them with real users in the pilot.
 | See today's plan | Home | Useful immediately |
 
 ## Journey B: normal morning
-1. 7:00 local reminder: "Subah ki sugar check karein".
+1. 7:00 web push reminder: "Subah ki sugar check karein".
 2. Tap big button → type or photograph meter → confirm.
 3. Result card: in range, above target or high.
 4. Home shows today's meals and portions left.
@@ -41,7 +41,7 @@ Personas are design assumptions. Validate them with real users in the pilot.
 ## Journey C: low sugar (the critical one)
 1. Reading 62 → safety screen takes over instantly, offline.
 2. "3 tsp sugar in water, or half a glass of juice."
-3. 15-minute timer with a local notification.
+3. 15-minute timer on screen, plus a web push if notifications are on.
 4. Recheck. If still below 70: repeat, and family is alerted.
 5. If no recheck within 30 minutes: family is alerted.
 6. If severe (below 54 or confused): call 1122 button, family alerted now.
@@ -55,9 +55,14 @@ Personas are design assumptions. Validate them with real users in the pilot.
 2. Three days before: reminder to patient, optional to family.
 3. Patient taps "I bought it" → count resets.
 
+## Journey F: family on a laptop
+The son opens a Telegram alert abroad and calls. No account or website visit
+is needed.
+
 ## Design implications
 - One primary action per screen.
 - Never require typing where a tap works.
 - Status is shown with colour **and** icon **and** words.
 - The family member never needs an account.
+- The same site must feel natural on a small phone and on a laptop.
 - A family member may do onboarding for the patient.

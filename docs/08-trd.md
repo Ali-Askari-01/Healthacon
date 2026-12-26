@@ -1,65 +1,69 @@
 # Technical Requirements Document (TRD)
 
-## 1. Platform
-- Android 8+ for the hackathon. Code stays iOS-compatible.
-- Node 22+ (26 is installed; if Expo tooling rejects it, use Node 22 LTS).
-- TypeScript strict mode everywhere.
+## 1. Stack
+| Layer | Choice |
+|---|---|
+| Web | Next.js 16 (App Router), TypeScript strict, Tailwind CSS |
+| API | FastAPI, Python 3.12+, Pydantic v2 |
+| Data and auth | Supabase Postgres + anonymous auth |
+| Hosting | Vercel Hobby: one project for `web/`, one for `api/` |
 
-## 2. Free stack
-| Need | Choice | Replaces (paid) | Free limit to watch |
-|---|---|---|---|
-| App | Expo + React Native + Expo Router | — | — |
-| DB, auth, functions | Supabase Free | hosted backend | 500 MB DB, 500k function calls, pauses after 7 idle days |
-| Login | Anonymous sign-in | SMS OTP | 30 per hour per IP |
-| Vision and text AI | Gemini API free tier | paid vision APIs | low daily quota; data used by Google |
-| AI fallback | Rule-based planner + manual entry | — | none |
-| Family alerts | Telegram Bot API | Twilio SMS/WhatsApp | free |
-| Manual share | `wa.me` link, SMS composer, phone call | — | carrier rates on SMS/call |
-| Reminders | Expo local notifications | push service | on-device |
-| Scheduler | `pg_cron` + `pg_net` | paid scheduler | — |
-| PDF | `expo-print` + `expo-sharing` | PDF API | — |
-| Prayer times | Aladhan API | — | cache daily |
-| Charts | `react-native-svg` | chart SaaS | — |
-| Build | Local Gradle build | store fees | needs Android Studio |
-| CI, keep-alive | GitHub Actions | paid CI | free minutes |
-| Tests | Jest | — | — |
-| Design | Figma free (optional) | — | — |
+## 2. Everything is free
+| Need | Choice | Free limit to watch |
+|---|---|---|
+| Hosting web + API | Vercel Hobby | non-commercial only; 300 s per call |
+| Database, auth | Supabase Free | 500 MB; pauses after 7 idle days; no backups |
+| Scheduler | Supabase `pg_cron` + `pg_net` | Vercel cron is only daily, so not used |
+| AI | Gemini API free tier | low daily quota; data used by Google |
+| AI fallback | rule-based planner, manual entry | none |
+| Family alerts | Telegram Bot API | free |
+| Manual share | `wa.me`, `sms:`, `tel:` links | carrier rates |
+| Reminders | Web Push (VAPID, `pywebpush`) | permission; iPhone needs home screen |
+| PDF | `fpdf2` | — |
+| Prayer times | Aladhan API | cache daily |
+| Source, CI, keep-alive | GitHub + Actions | free minutes |
+| Domain | `*.vercel.app` | no paid domain |
 
-Libraries: `zod` (validation), `i18next` + `react-i18next`, `zustand` (UI state),
-`@react-native-async-storage/async-storage`, `expo-secure-store`.
+Backup host if Vercel fails: Render free (sleeps after 15 minutes, about one
+minute to wake).
 
-## 3. Functional requirements
-See [02](02-prd.md) and [04](04-user-stories.md).
+**Web libraries:** `@supabase/supabase-js`, `next-intl`, `zustand`,
+`idb-keyval`, `recharts`, `vitest`.
+**API libraries:** `fastapi`, `pydantic-settings`, `supabase`, `httpx`,
+`pyjwt[crypto]`, `pywebpush`, `fpdf2`, `pytest`, `ruff`, `mypy`.
+
+## 3. Browsers
+Chrome on Android (primary), Safari on iPhone 16.4+, desktop Chrome and Edge.
 
 ## 4. Non-functional requirements
 | Area | Requirement |
 |---|---|
-| Safety latency | Classification and safety screen < 300 ms, offline |
-| Cold start | < 3 s on a mid-range phone |
-| Offline | Log, safety, cached plan, rule-based plan, reminders |
-| AI latency | Photo result < 8 s, then fall back to manual |
-| Reliability | Writes are idempotent by client UUID |
-| Security | RLS on every user table; no secrets in the app |
-| Privacy | Photos never stored; no names sent to AI |
-| Accessibility | See [06](06-ux-design-system.md) §9 |
-| Localisation | `ur` and `en`, no hard-coded strings |
-| Maintainability | Files ≤ 200 lines; rules 100% branch coverage |
-| Size | Release APK under 60 MB target |
+| Safety latency | classification and safety screen < 300 ms, offline |
+| Page load | usable < 3 s on 4G |
+| Offline | log, safety, cached plan, cached profile |
+| AI latency | photo result < 8 s, else manual entry |
+| Reliability | idempotent writes by client UUID |
+| Security | every query scoped by the verified user; no secrets in browser |
+| Privacy | photos never stored; no names sent to AI |
+| Accessibility | [06](06-ux-design-system.md) §9 |
+| Localisation | `ur` and `en` |
+| Maintainability | files ≤ 200 lines; rules fully tested |
 
-## 5. Constraints
-- **Expo Go is not enough:** remote push is unavailable there on Android.
-  We use local notifications only, and a development build for testing.
-- Gemini free tier requires 18+ and must not receive personal information.
-- Email on Supabase's default sender is limited to a few per hour, so login
-  must not depend on email.
+## 5. Environment variables
+| Variable | Where |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY` | web |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | web |
+| `API_URL` | web server only (for rewrites) |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | api |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | api |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | api |
+| `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | api |
+| `CRON_SECRET` | api and Supabase Vault |
 
-## 6. Configuration
-| Variable | Where | Example |
-|---|---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` | app `.env` | project URL |
-| `EXPO_PUBLIC_SUPABASE_KEY` | app `.env` | publishable/anon key |
-| `GEMINI_API_KEY` | function secret | never in app |
-| `GEMINI_MODEL` | function secret | `gemini-4-hydrogen` (verify in console) |
-| `TELEGRAM_BOT_TOKEN` | function secret | from BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | function secret | random |
-| `CRON_SECRET` | function secret + DB vault | random |
+`NEXT_PUBLIC_*` values are visible to everyone: never put a secret there.
+
+## 6. Constraints
+- Web push and service workers need HTTPS (localhost is fine in development).
+- A closed or offline browser cannot be woken for a reminder.
+- Clearing browser data loses an anonymous account. Say so in settings.

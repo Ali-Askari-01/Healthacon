@@ -1,27 +1,22 @@
-# Phase 1 — Core Domain and Rules (Sat 26)
+# Phase 1 — Domain and Rules in Python (Sat 26)
 
-**Goal:** the brain of the app, pure TypeScript, fully tested.
+**Goal:** the brain of the app, pure Python, fully tested.
 Read: [clinical rules](../docs/05-clinical-rules-spec.md),
 [domain model](../docs/10-domain-model-oop.md), [tests](../docs/18-test-plan.md).
 
-## Files (packages/core/src)
+## Files (`api/app`)
 ```
-domain/types.ts            value types and unions
-domain/GlucoseReading.ts   validates in constructor
-domain/CarbBudget.ts       split, reduce, restore
-domain/ReadingHistory.ts   streaks, lows in 7 days
-domain/errors.ts
-rules/rules.config.json    every number
-rules/RuleConfig.ts        zod schema + loader
-rules/ReadingClassifier.ts
-rules/ActivityAdvisor.ts
-rules/adjust/<Rule>.ts     one file per rule R1–R9
-rules/RuleEngine.ts        runs classifier then rules
-rules/startingBudget.ts
-ports/*.ts                 interfaces from the domain model
+domain/enums.py  domain/reading.py  domain/budget.py
+domain/history.py  domain/ports.py  domain/clock.py  domain/events.py
+rules/config.py            Pydantic model of the JSON
+rules/classifier.py
+rules/activity.py
+rules/adjust/<rule>.py     one file per rule R1–R9
+rules/engine.py
+rules/starting_budget.py
 ```
 
-## 1.1 Config
+## 1.1 Config (`shared/rules.config.json`)
 ```json
 { "version": "0.1.0-placeholder",
   "class": { "severeLow": 54, "low": 70, "targetMax": 130,
@@ -34,37 +29,27 @@ ports/*.ts                 interfaces from the domain model
   "ramadan": { "breakBelow": 70, "breakAtOrAbove": 300, "recheckBelow": 90 } }
 ```
 
-## 1.2 Classifier (tests first)
-Order: severe → low → very high → high → tag-based range.
-Write the boundary table from the test plan §3 as `it.each`.
-
-## 1.3 CarbBudget
-```ts
-class CarbBudget {
-  constructor(readonly portions: number, readonly start: number,
-              readonly floor: number) {}
-  split(): Record<'breakfast'|'lunch'|'dinner'|'snack', number>;
-  reduce(n: number): CarbBudget;   // returns a new object
-  restore(n: number): CarbBudget;
-}
+## 1.2 Test vectors first (`shared/rule-vectors.json`)
+```json
+[{ "value": 53, "tag": "fasting", "symptoms": [], "flag": null,
+   "expected": "SEVERE_LOW", "emergencyCall": false }]
 ```
-Test split for 8, 9, 10, 11, 12 (sum equals portions).
+Add every row of test plan §3.
+```python
+@pytest.mark.parametrize("case", load_vectors())
+def test_classifier(case): ...
+```
 
-## 1.4 Rules
-Each implements `AdjustmentRule { id; priority; apply(ctx) }`.
-Engine sorts by priority; a `block` result from LowGuard or HypoRiskMeds stops
-reductions; flags from all rules are merged.
+## 1.3 Budget and rules
+`CarbBudget.split/reduce/restore` return new objects. Rules return a verdict
+(reduce, restore, block, flag); the engine applies them by priority, and a
+block beats a reduction. `RuleContext` holds readings, budget history and
+medicine risk.
 
-## 1.5 Activity and Ramadan
-`ActivityAdvisor.advise(latest, symptoms, lastLowAt)`.
-`RamadanPolicy.check(value, symptoms)` and `screen(answers)`.
-
-## 1.6 Time
-All day logic takes a `Clock`; convert to PKT (UTC+5) in one helper.
-Only the first fasting reading of a day counts.
+## 1.4 Time
+Inject `Clock`; a day is a PKT date; only its first fasting reading counts.
 
 ## Done when
-- [ ] All boundary and scenario tables pass.
-- [ ] 100% branch coverage on `rules/`.
-- [ ] No number from the spec appears outside the JSON.
-- [ ] No import from React, Expo, Supabase or Node in `core`.
+- [ ] All vectors and adjustment scenarios pass.
+- [ ] `mypy` and `ruff` clean.
+- [ ] No FastAPI or Supabase import in `domain` or `rules`.
