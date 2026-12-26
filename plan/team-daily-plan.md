@@ -6,8 +6,8 @@ phase files in this folder.
 ## Sat 26 — Setup (phases 0 and 1)
 | Person | Tasks | Deliver tonight |
 |---|---|---|
-| Askari | invite team, Supabase, Gemini key, Telegram bot, monorepo, CI | repo everyone can run |
-| Abbas | types, ports, rules config, classifier with tests | `types.ts`, `ports/` |
+| Askari | accounts, monorepo, types, ports, fakes, classifier | team unblocked |
+| Abbas | Android Studio, read the clinical rules, write test cases | case list |
 | Murtaza | Android Studio, empty app on phone, theme, fonts | app runs, RTL tried |
 | Kashan | Android Studio, test one Gemini photo call | proof a meter photo reads |
 | Arshad | start `foods.csv`, ask organisers about format | 25 dishes, message sent |
@@ -15,8 +15,8 @@ phase files in this folder.
 ## Sun 27 — Logging and safety (phases 2 and 3)
 | Person | Tasks | Deliver tonight |
 |---|---|---|
-| Askari | migrations, RLS, login, `record-reading` | reading saved in database |
-| Abbas | budget, rules R1–R9, engine | all rule tests pass |
+| Askari | rules R1–R9, migrations, RLS, `record-reading` | reading saved, tests pass |
+| Abbas | review rules, refill calculator, medicine screens | review notes |
 | Murtaza | onboarding, log reading, safety screen, timer | 62 opens safety screen offline |
 | Kashan | camera capture, `analyze-photo` for meter | number read and confirmed |
 | Arshad | finish 50 dishes, Urdu for onboarding and safety | CSV seeded, Urdu files |
@@ -24,11 +24,11 @@ phase files in this folder.
 ## Mon 28 — Meal planning (phase 4)
 | Person | Tasks | Deliver tonight |
 |---|---|---|
-| Askari | alert service, Telegram link and webhook | family phone links |
-| Abbas | rule-based planner, validator, refill calculator | plans never exceed budget |
-| Murtaza | home, roti meter, offline outbox | home shows budget |
-| Kashan | `generate-plan`, plan screen | daily and weekly plan visible |
-| Arshad | medicine and family screens; test logging | bug list |
+| Askari | planner, validator, offline outbox | plans never exceed budget |
+| Abbas | report builder and chart, family screens | report HTML ready |
+| Murtaza | home, roti meter | home shows budget |
+| Kashan | plan screen, "What I ate" | plan visible |
+| Arshad | test logging and safety, Urdu for plan | bug list |
 
 **Checkpoint Mon 22:00:** log → plan → safety works on one phone. If not,
 apply the cut list.
@@ -36,19 +36,19 @@ apply the cut list.
 ## Tue 29 — Photos, family, reminders (phases 5 and 6)
 | Person | Tasks | Deliver tonight |
 |---|---|---|
-| Askari | alerts on readings, cron jobs | low reading messages family |
-| Abbas | report builder, chart, review others' code | report HTML ready |
-| Murtaza | settings, delete data, activity tip, polish | settings complete |
-| Kashan | "What I ate", local reminders | plate photo and reminders |
+| Askari | Telegram alerts, cron, AI planner | low reading messages family |
+| Abbas | reports screen, PDF share | PDF on WhatsApp |
+| Murtaza | settings, delete data, activity tip | settings complete |
+| Kashan | plate photo, local reminders | photo and reminders work |
 | Arshad | test alerts and photos, record accuracy | test results noted |
 
 ## Wed 30 — Report and polish (phase 7)
 | Person | Tasks | Deliver tonight |
 |---|---|---|
-| Askari | release APK, install on second phone | APK shared in group |
-| Abbas | Ramadan policy (if time), fix bugs | no rule bugs |
+| Askari | release APK, fix integration bugs | APK shared in group |
+| Abbas | Ramadan (if time), safety re-test | no rule bugs |
 | Murtaza | RTL, loading, empty, error states | clean Urdu pass |
-| Kashan | reports screen, PDF share | PDF on WhatsApp |
+| Kashan | polish photo and plan screens | no photo bugs |
 | Arshad | demo data, deck draft, full test plan | deck v1, bug list |
 
 **Feature freeze: Wed 22:00.**
@@ -71,5 +71,5 @@ apply the cut list.
 | 17–19 Jan | live demo | answers rules questions | runs phone demo | AI questions | presents story |
 
 ## Finale speaking parts
-Arshad: problem and story · Murtaza: live demo · Abbas: safety rules ·
+Arshad: problem and story · Murtaza: live demo · Abbas: safety testing and report ·
 Kashan: AI and privacy · Askari: architecture, business, the ask.

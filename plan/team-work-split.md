@@ -10,50 +10,51 @@ another role better, then edit this file.
 ## 1. Who does what
 | Person | Role | In one line | Backup |
 |---|---|---|---|
-| Ali Askari | Lead + Backend | repo, database, alerts, release | Ali Abbas |
-| Ali Abbas | Core Logic | safety rules, budget, meal planner | Ali Askari |
+| Ali Askari | Lead + Engine | safety rules, planner, backend, alerts | Ali Abbas |
+| Ali Abbas | Reports + Review | reports, family and medicine, safety testing | Ali Askari |
 | Murtaza | Mobile: main flow | design, onboarding, logging, safety | Kashan |
-| Kashan | Mobile + AI | photos, AI plan, plan and report screens | Murtaza |
-| Ali Arshad | Content, QA, Pitch | food data, Urdu, testing, video, deck | Ali Askari |
+| Kashan | Mobile + AI photos | meter and plate photos, plan screen | Murtaza |
+| Ali Arshad | Content, QA, Pitch | food data, Urdu, testing, video, deck | Ali Abbas |
+
+Ali Askari has taken the hardest parts: see [lead-hard-part.md](lead-hard-part.md).
 
 ## 2. Ownership (only the owner edits these)
 ### Ali Askari
-- Repo setup, CI, `scripts/`, `supabase/migrations/`
-- `record-reading`, `daily-jobs`, `link-telegram`, `telegram-webhook`,
-  `delete-account`, alert services
-- Merging pull requests, secrets, release APK
+- Repo, CI, `scripts/`, `supabase/migrations/`, secrets, merging
+- `packages/core/`: types, ports, rules, budget, planner
+- `record-reading`, `generate-plan`, alerts, Telegram, cron, `delete-account`
+- Offline outbox, release APK
 
 ### Ali Abbas
-- All of `packages/core/`: types, ports, rules, budget, planner, refill
-  calculator, report builder, Ramadan policy
-- Unit tests for all of it
+- Report builder and chart (`core/src/report/`), reports screen, PDF share
+- Refill calculator, family screens, medicine screens
+- Reviews and tests all safety rules; Ramadan policy (only if time)
 
 ### Murtaza
 - `apps/mobile/src/ui/`, theme, fonts, i18n setup
-- Onboarding, log reading, safety screens, home, outbox, settings
-- Ramadan screen (only if time)
+- Onboarding, log reading, safety screens, home, settings
 
 ### Kashan
-- `analyze-photo`, `generate-plan`, AI provider and prompts
-- Camera, meter confirm, "What I ate", plan screen, reports screen
+- `analyze-photo` and its prompts
+- Camera, meter confirm, "What I ate", plan screen
 - Local reminders
 
 ### Ali Arshad
 - `supabase/seed/foods.csv` (50 dishes) and `foods.json`
 - Urdu translation and proofreading
-- Family and medicine screens (simple forms)
 - Manual testing, demo data, video, deck, submission
 - Contact organisers and a doctor or dietitian
 
 ## 3. Handoffs (who waits for whom)
 | From → To | What | When |
 |---|---|---|
-| Abbas → everyone | `domain/types.ts` and `ports/` | Sat night |
-| Askari → Murtaza, Kashan | Supabase URL, key, client | Sun morning |
-| Arshad → Abbas, Askari | `foods.csv` | Sun morning |
-| Abbas → Murtaza | classifier and rule engine | Sun noon |
-| Abbas → Kashan | planner and validator | Mon noon |
-| Murtaza → Kashan, Arshad | UI components | Sun noon |
+| Askari → everyone | types, ports, fake data | Sat night |
+| Askari → Murtaza | classifier (safety screen) | Sat night |
+| Askari → all app work | Supabase URL, key, client | Sun noon |
+| Arshad → Askari | `foods.csv` | Sun morning |
+| Askari → Kashan | planner (plan screen) | Mon noon |
+| Askari → Abbas | rules ready for review | Sun night |
+| Murtaza → Kashan, Abbas | UI components | Sun noon |
 | Everyone → Arshad | working features to test | from Mon |
 
 Never wait idle: use the interface with fake data and swap in the real code
@@ -98,7 +99,7 @@ Stuck for 45 minutes? Say so. The backup person helps.
 ## 6. Using AI coding tools
 Give the tool `CLAUDE.md`, your phase file and the docs it links. Ask for one
 task at a time. Read the code before committing. Safety code needs a second
-person's review: **Abbas and Askari both approve** any rule change.
+person's review: Askari writes it and **Abbas must approve** any rule change.
 
 ## 7. Definition of done
 Works on a real phone · both languages · offline and error states handled ·
